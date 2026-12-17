@@ -216,26 +216,35 @@
       return s.date === todayStr && s.status === "public";
     });
     if (todays.length) {
+      var cap = (venue.ksos && venue.ksos.capacity_online) || 60;
       var sessBox = el("div", "featured-sessions");
-      sessBox.appendChild(el("h3", null, "Dzisiejsze sesje publiczne — wolne miejsca online (pula 60/120)"));
-      var chips = el("div", "chips");
+      sessBox.appendChild(el("h3", null, "Porównanie obłożenia dzisiejszych sesji (wolne miejsca w puli online " + cap + "/" + (cap * 2) + ")"));
       todays.forEach(function (s) {
-        var cls = "chip";
-        var freeText;
-        if (s.queue) { cls += " free-none"; freeText = "wyprzedane online"; }
-        else if (s.free !== null && s.free !== undefined) {
-          freeText = "wolne online: " + s.free;
-          if (s.free <= 5) cls += " free-none";
-          else if (s.free <= 25) cls += " free-low";
-          else cls += " free-ok";
-        } else { freeText = "brak info o miejscach"; }
-        if (padTime(s.end) <= nowTimeStr) cls += " is-past";
-        var chip = el("span", cls);
-        chip.appendChild(el("span", "chip-time", padTime(s.start) + "–" + padTime(s.end)));
-        chip.appendChild(el("span", "chip-free", freeText));
-        chips.appendChild(chip);
+        var sessionScore = null;
+        var valueText;
+        if (s.queue) {
+          sessionScore = 100;
+          valueText = "100% · wyprzedane online";
+        } else if (s.free !== null && s.free !== undefined) {
+          sessionScore = Math.max(0, Math.min(100, Math.round((cap - s.free) / cap * 100)));
+          valueText = sessionScore + "% · wolne: " + s.free;
+        } else {
+          valueText = "brak danych";
+        }
+        var isRel = rel.session && s === rel.session;
+        var rowCls = "cmp-row" + (isRel ? " is-relevant" : "") + (padTime(s.end) <= nowTimeStr ? " is-past" : "");
+        var row = el("div", rowCls);
+        var timeLabel = padTime(s.start) + "–" + padTime(s.end);
+        if (isRel) timeLabel += rel.isCurrent ? " · teraz" : " · najbliższa";
+        row.appendChild(el("span", "cmp-time", timeLabel));
+        var cmpBar = el("div", "cmp-bar");
+        var cmpFill = el("div", "fill" + barClass(sessionScore));
+        cmpFill.style.width = (sessionScore !== null ? sessionScore : 0) + "%";
+        cmpBar.appendChild(cmpFill);
+        row.appendChild(cmpBar);
+        row.appendChild(el("span", "cmp-value", valueText));
+        sessBox.appendChild(row);
       });
-      sessBox.appendChild(chips);
       card.appendChild(sessBox);
     }
 
