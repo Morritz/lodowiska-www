@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lodowiska w Krakowie — godziny otwarcia i obłożenie</title>
+<meta name="description" content="Aktualne godziny otwarcia lodowisk w Krakowie i wskaźnik obłożenia (dane KSOS online).">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="site-header">
+  <h1>Lodowiska w Krakowie</h1>
+  <p class="subtitle">Godziny otwarcia i obłożenie — sprawdz, gdzie teraz jest najspokojniej.</p>
+  <p id="updated" class="updated" role="status">Ładowanie danych…</p>
+</header>
+
+<main>
+  <section class="controls" aria-label="Filtry i sortowanie">
+    <label>
+      <input type="checkbox" id="filter-multisport">
+      Tylko z MultiSport
+    </label>
+    <label>
+      <input type="checkbox" id="filter-open">
+      Otwarte teraz
+    </label>
+    <label>
+      Sortuj:
+      <select id="sort-mode">
+        <option value="busy-desc" selected>Najbardziej oblegane</option>
+        <option value="busy-asc">Najmniej oblegane</option>
+        <option value="name">Nazwa A–Z</option>
+      </select>
+    </label>
+  </section>
+
+  <p id="quiet-notice" class="quiet-notice" hidden></p>
+  <p id="error-box" class="error-box" hidden></p>
+
+  <section id="venues" class="grid" aria-live="polite"></section>
+
+  <noscript><p>Ta strona wymaga włączonej obsługi JavaScript, aby pobrać aktualne dane.</p></noscript>
+</main>
+
+<footer class="site-footer">
+  <p>
+    Obłożenie Lodowej Areny KSOS liczony jest na podstawie wolnych miejsc w puli online
+    (60 z 120 miejsc na sesję) — reszta biletów sprzedawana jest w kasie.
+    Wskaźnik Google Popular Times (jeśli dostępny) jest wartością względną wobec
+    typowego szczytu danego miejsca. Godziny mogą ulec zmianie — przed wyjściem
+    warto potwierdzić na stronie obiektu.
+  </p>
+</footer>
+
+<script src="./config.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
