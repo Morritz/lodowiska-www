@@ -181,7 +181,7 @@ main {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 1rem;
 }
 
@@ -377,12 +377,19 @@ main {
 }
 
 @media (max-width: 480px) {
-  .site-header h1 { font-size: 1.55rem; }
+  .site-header h1 { font-size: 1.55rem; flex-wrap: wrap; }
+  .header-eyebrow { letter-spacing: 0.14em; font-size: 0.72rem; }
   .grid { grid-template-columns: 1fr; }
+  main { padding: 0.75rem; }
+  .featured { padding: 1.1rem 1rem; }
+  .links { gap: 0.4rem; }
+  .links a { padding: 0.38rem 0.68rem; font-size: 0.8rem; }
+  .links a:nth-child(4) { display: none; }
 }
 
 /* ----- wyróżniona Lodowa Arena (dane na żywo KSOS) ----- */
 .featured {
+  overflow: hidden;
   border-radius: 20px;
   padding: 1.4rem 1.5rem 1.3rem;
   margin-bottom: 1.25rem;
@@ -500,8 +507,10 @@ main {
 .cmp-bar .fill.high { background: #ff8a7a; }
 
 @media (max-width: 640px) {
-  .cmp-row { grid-template-columns: 128px 1fr; }
-  .cmp-value { grid-column: 2; text-align: left; }
+  .cmp-row { grid-template-columns: 1fr auto; row-gap: 0.3rem; }
+  .cmp-time { white-space: normal; font-size: 0.85rem; }
+  .cmp-bar { grid-column: 1 / -1; grid-row: 2; }
+  .cmp-value { grid-column: 2; grid-row: 1; text-align: right; font-size: 0.85rem; }
 }
 
 .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
