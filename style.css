@@ -1,9 +1,9 @@
 :root {
   --bg: #f4f7fa;
-  --card: #ffffff;
+  --card: #d3e2ee;
   --ink: #1c2b38;
-  --muted: #5b7183;
-  --line: #dce5ec;
+  --muted: #42586a;
+  --line: #a9c2d6;
   --accent: #1577b6;
   --accent-dark: #0d5a8a;
   --ok: #1e7d46;
@@ -158,7 +158,7 @@ main {
   letter-spacing: 0.02em;
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
-  background: #e7f0f7;
+  background: #bcd4e6;
   color: var(--accent-dark);
   border: 1px solid #c5dcec;
 }
@@ -185,7 +185,7 @@ main {
 .bar {
   height: 10px;
   border-radius: 999px;
-  background: #e9eef2;
+  background: #a9c2d6;
   overflow: hidden;
 }
 
