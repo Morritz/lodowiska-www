@@ -315,7 +315,7 @@
 
     var links = el("div", "links");
     if (venue.tickets_url) links.appendChild(link(venue.tickets_url, "Bilety online"));
-    if (venue.website) links.appendChild(link(venue.website, "Strona obiektu"));
+    if (venue.website && venue.website !== venue.tickets_url) links.appendChild(link(venue.website, "Strona obiektu"));
     if (venue.maps_url) links.appendChild(link(venue.maps_url, "Mapa Google"));
     if (venue.source_url && venue.source_url !== venue.website && venue.source_url !== venue.tickets_url) {
       links.appendChild(link(venue.source_url, "Źródło godzin"));
