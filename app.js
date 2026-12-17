@@ -18,7 +18,9 @@
     error: document.getElementById("error-box"),
     filterMultisport: document.getElementById("filter-multisport"),
     filterOpen: document.getElementById("filter-open"),
-    sortMode: document.getElementById("sort-mode")
+    sortMode: document.getElementById("sort-mode"),
+    featured: document.getElementById("featured"),
+    othersHeading: document.getElementById("others-heading")
   };
 
   function el(tag, className, text) {
@@ -58,6 +60,34 @@
       return el("span", "badge status-closed", "Zamknięte");
     }
     return el("span", "badge status-unknown", "Brak danych o godzinach");
+  }
+
+  function sessionDateTime(s, field) {
+    var d = s.date.split("-");
+    var t = padTime(s[field]).split(":");
+    return new Date(+d[0], +d[1] - 1, +d[2], +t[0], +t[1], 0);
+  }
+
+  function relevantPublicSession(venue, nowDate) {
+    var sessions = (venue.ksos && venue.ksos.sessions) || [];
+    var current = null;
+    var upcoming = null;
+    sessions.forEach(function (s) {
+      if (s.status !== "public") return;
+      var start = sessionDateTime(s, "start");
+      var end = sessionDateTime(s, "end");
+      if (start <= nowDate && nowDate < end) current = s;
+      else if (end > nowDate && !upcoming) upcoming = s;
+    });
+    return current ? { session: current, isCurrent: true } : { session: upcoming, isCurrent: false };
+  }
+
+  function countdownText(targetDate, nowDate) {
+    var mins = Math.round((targetDate.getTime() - nowDate.getTime()) / 60000);
+    if (mins <= 0) return "za chwilę";
+    var h = Math.floor(mins / 60);
+    var m = mins % 60;
+    return h > 0 ? "za " + h + " h " + m + " min" : "za " + m + " min";
   }
 
   function link(url, label) {
@@ -129,6 +159,95 @@
     axis.appendChild(el("span", null, "23:00"));
     box.appendChild(axis);
     return box;
+  }
+
+  function featuredCard(venue, todayStr, nowTimeStr, nowDate) {
+    var card = el("article", "featured");
+
+    var eyebrow = el("p", "eyebrow");
+    eyebrow.appendChild(el("span", "live-dot"));
+    eyebrow.appendChild(document.createTextNode("Na żywo z systemu KSOS"));
+    card.appendChild(eyebrow);
+
+    card.appendChild(el("h2", null, venue.name));
+    var addressLine = el("p", "address-line", venue.district + " · " + venue.address +
+      (venue.multisport === true ? " · akceptuje MultiSport (tylko kasa)" : ""));
+    card.appendChild(addressLine);
+
+    var c = venue.congestion || {};
+    var score = (c.score === null || c.score === undefined) ? null : c.score;
+
+    var main = el("div", "featured-main");
+    var scoreBox = el("div", "featured-score");
+    scoreBox.appendChild(el("span", "big", score !== null ? score + "%" : "—"));
+    scoreBox.appendChild(el("span", "big-label", c.label || "Brak danych o obłożeniu"));
+    if (c.detail) scoreBox.appendChild(el("span", "big-detail", c.detail));
+    main.appendChild(scoreBox);
+
+    var bar = el("div", "featured-bar");
+    var fill = el("div", "fill" + barClass(score));
+    fill.style.width = (score !== null ? score : 0) + "%";
+    bar.appendChild(fill);
+    main.appendChild(bar);
+
+    var rel = relevantPublicSession(venue, nowDate);
+    var nextBox = el("div", "featured-next");
+    if (rel.session) {
+      var s = rel.session;
+      var range = padTime(s.start) + "–" + padTime(s.end);
+      if (rel.isCurrent) {
+        nextBox.appendChild(el("span", "label", "Teraz trwa sesja"));
+        nextBox.appendChild(el("span", "value", range));
+      } else if (s.date === todayStr) {
+        nextBox.appendChild(el("span", "label", "Następna sesja dziś"));
+        nextBox.appendChild(el("span", "value", range + " · " + countdownText(sessionDateTime(s, "start"), nowDate)));
+      } else {
+        nextBox.appendChild(el("span", "label", "Następna sesja"));
+        nextBox.appendChild(el("span", "value", s.date + " " + range));
+      }
+    } else {
+      nextBox.appendChild(el("span", "label", "Kolejne sesje"));
+      nextBox.appendChild(el("span", "value", "brak danych"));
+    }
+    main.appendChild(nextBox);
+    card.appendChild(main);
+
+    var todays = ((venue.ksos && venue.ksos.sessions) || []).filter(function (s) {
+      return s.date === todayStr && s.status === "public";
+    });
+    if (todays.length) {
+      var sessBox = el("div", "featured-sessions");
+      sessBox.appendChild(el("h3", null, "Dzisiejsze sesje publiczne — wolne miejsca online (pula 60/120)"));
+      var chips = el("div", "chips");
+      todays.forEach(function (s) {
+        var cls = "chip";
+        var freeText;
+        if (s.queue) { cls += " free-none"; freeText = "wyprzedane online"; }
+        else if (s.free !== null && s.free !== undefined) {
+          freeText = "wolne online: " + s.free;
+          if (s.free <= 5) cls += " free-none";
+          else if (s.free <= 25) cls += " free-low";
+          else cls += " free-ok";
+        } else { freeText = "brak info o miejscach"; }
+        if (padTime(s.end) <= nowTimeStr) cls += " is-past";
+        var chip = el("span", cls);
+        chip.appendChild(el("span", "chip-time", padTime(s.start) + "–" + padTime(s.end)));
+        chip.appendChild(el("span", "chip-free", freeText));
+        chips.appendChild(chip);
+      });
+      sessBox.appendChild(chips);
+      card.appendChild(sessBox);
+    }
+
+    var actions = el("div", "featured-actions");
+    if (venue.tickets_url) actions.appendChild(link(venue.tickets_url, "Kup bilet online"));
+    if (venue.website) { var w = link(venue.website, "Strona KSOS"); w.className = "secondary"; actions.appendChild(w); }
+    if (venue.maps_url) { var m = link(venue.maps_url, "Jak dojechać"); m.className = "secondary"; actions.appendChild(m); }
+    if (actions.children.length) card.appendChild(actions);
+
+    card.appendChild(el("p", "featured-note",
+      "Wyróżnione, bo to jedyne lodowisko z aktualnymi danymi o wolnych miejscach. Obłożenie dotyczy puli online (60 z 120 miejsc); bilety MultiSport tylko w kasie."));
+    return card;
   }
 
   function venueCard(venue, todayStr, nowTimeStr, nowHour) {
@@ -231,16 +350,31 @@
     els.updated.appendChild(document.createTextNode(" · odświeżane co 5 minut"));
 
     var venues = data.venues || [];
+    var nowDate = new Date(generatedAt);
+    if (isNaN(nowDate.getTime())) nowDate = new Date();
+
+    // wyróżnione lodowisko z danymi KSOS (panel na górze, poza siatką)
+    var featuredVenue = null;
+    venues.forEach(function (v) { if (!featuredVenue && v.ksos) featuredVenue = v; });
+    var gridVenues = venues.filter(function (v) { return v !== featuredVenue; });
+
+    els.featured.textContent = "";
+    if (featuredVenue) {
+      els.featured.appendChild(featuredCard(featuredVenue, todayStr, nowTimeStr, nowDate));
+    }
+
     var showMultisport = els.filterMultisport.checked;
     var showOpen = els.filterOpen.checked;
-    var filtered = venues.filter(function (v) {
+    var filtered = gridVenues.filter(function (v) {
       if (showMultisport && v.multisport !== true) return false;
       if (showOpen && v.open_now !== true) return false;
       return true;
     });
+    els.othersHeading.hidden = !filtered.length;
 
     // powiadomienie o najmniej obleganym aktualnie otwartym miejscu ze znanym obłożeniem
-    var withScore = venues.filter(function (v) {
+    // (spośród miejsc w siatce — Lodowa Arena ma własny panel powyżej)
+    var withScore = gridVenues.filter(function (v) {
       return v.open_now === true && v.congestion && v.congestion.score !== null && v.congestion.score !== undefined;
     });
     if (withScore.length) {
