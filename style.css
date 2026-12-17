@@ -51,6 +51,27 @@ body {
   letter-spacing: -0.035em;
   line-height: 1.08;
   text-shadow: 0 2px 20px rgba(127, 196, 232, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32em;
+}
+
+.logo-mark { display: inline-flex; color: #ffffff; }
+
+.logo-mark svg {
+  width: 0.92em;
+  height: 0.92em;
+  filter: drop-shadow(0 2px 8px rgba(160, 215, 245, 0.65));
+  animation: snowflake-spin 48s linear infinite;
+}
+
+@keyframes snowflake-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-mark svg { animation: none; }
 }
 
 .site-header h1 .accent {
