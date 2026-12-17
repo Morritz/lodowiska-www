@@ -18,7 +18,6 @@
     error: document.getElementById("error-box"),
     filterMultisport: document.getElementById("filter-multisport"),
     filterOpen: document.getElementById("filter-open"),
-    sortMode: document.getElementById("sort-mode"),
     featured: document.getElementById("featured"),
     othersHeading: document.getElementById("others-heading")
   };
@@ -325,22 +324,8 @@
   }
 
   function sortedVenues(list) {
-    var mode = els.sortMode.value;
-    var arr = list.slice();
-    function scoreOf(v) {
-      return v.congestion && v.congestion.score !== null && v.congestion.score !== undefined
-        ? v.congestion.score : null;
-    }
-    arr.sort(function (a, b) {
-      if (mode === "name") return a.name.localeCompare(b.name, "pl");
-      var sa = scoreOf(a);
-      var sb = scoreOf(b);
-      if (sa === null && sb === null) return a.name.localeCompare(b.name, "pl");
-      if (sa === null) return 1;
-      if (sb === null) return -1;
-      return mode === "busy-asc" ? sa - sb : sb - sa;
-    });
-    return arr;
+    // obłożenie ma tylko Lodowa Arena (osobny panel), więc siatkę układamy alfabetycznie
+    return list.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "pl"); });
   }
 
   function render(data) {
@@ -428,8 +413,6 @@
 
   els.filterMultisport.addEventListener("change", function () { if (currentData) render(currentData); });
   els.filterOpen.addEventListener("change", function () { if (currentData) render(currentData); });
-  els.sortMode.addEventListener("change", function () { if (currentData) render(currentData); });
-
   fetchData();
   setInterval(fetchData, REFRESH_MS);
 })();
