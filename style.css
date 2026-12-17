@@ -17,26 +17,34 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  background: linear-gradient(180deg, #e3f1f9 0, var(--bg) 320px);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: #123650;
+  background-image:
+    radial-gradient(900px 420px at 82% -120px, rgba(103, 183, 232, 0.38), rgba(103, 183, 232, 0) 60%),
+    radial-gradient(720px 360px at 8% -40px, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, #0e2f47 0%, #17507a 55%, #14425f 100%);
+  background-repeat: no-repeat;
   color: var(--ink);
   line-height: 1.45;
+  min-height: 100vh;
 }
 
 .site-header {
   text-align: center;
   padding: 2.4rem 1rem 0.75rem;
+  color: #eaf4fb;
 }
 
 .site-header h1 {
   margin: 0 0 0.25rem;
-  font-size: 1.9rem;
-  letter-spacing: -0.02em;
+  font-size: 1.95rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
-.subtitle { margin: 0 0 0.5rem; color: var(--muted); }
-.updated { margin: 0; font-size: 0.9rem; color: var(--muted); }
-.updated strong { color: var(--ink); }
+.subtitle { margin: 0 0 0.5rem; color: rgba(234, 244, 251, 0.85); }
+.updated { margin: 0; font-size: 0.9rem; color: rgba(234, 244, 251, 0.75); }
+.updated strong { color: #ffffff; }
 
 main {
   max-width: 1100px;
@@ -56,6 +64,7 @@ main {
   padding: 0.75rem 1rem;
   margin-bottom: 1rem;
   font-size: 0.95rem;
+  box-shadow: 0 6px 18px rgba(4, 26, 42, 0.25);
 }
 
 .controls select {
@@ -247,14 +256,14 @@ main {
   max-width: 1100px;
   margin: 0 auto;
   padding: 1.5rem 1rem 2.5rem;
-  color: var(--muted);
+  color: rgba(234, 244, 251, 0.72);
   font-size: 0.85rem;
 }
 
 .empty-state {
   grid-column: 1 / -1;
   text-align: center;
-  color: var(--muted);
+  color: rgba(234, 244, 251, 0.85);
   padding: 2rem 1rem;
 }
 
@@ -269,10 +278,11 @@ main {
   padding: 1.4rem 1.5rem 1.3rem;
   margin-bottom: 1.25rem;
   color: #ffffff;
+  border: 1px solid rgba(160, 210, 240, 0.45);
   background:
-    radial-gradient(700px 260px at 85% -30%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 60%),
-    linear-gradient(135deg, #0a3552 0%, #11648f 55%, #2b87b8 100%);
-  box-shadow: 0 14px 34px rgba(10, 53, 82, 0.28);
+    radial-gradient(700px 260px at 85% -30%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(135deg, #155e8a 0%, #2b84bd 55%, #63b9e8 100%);
+  box-shadow: 0 18px 40px rgba(4, 26, 42, 0.45);
 }
 
 .featured .eyebrow {
@@ -301,6 +311,7 @@ main {
 .featured h2 {
   margin: 0;
   font-size: 1.7rem;
+  font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
@@ -427,6 +438,8 @@ main {
 
 .section-title {
   font-size: 1.25rem;
+  font-weight: 700;
+  color: #eaf4fb;
   margin: 1.4rem 0 0.8rem;
   letter-spacing: -0.01em;
 }
