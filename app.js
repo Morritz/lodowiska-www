@@ -291,19 +291,21 @@
     head.appendChild(el("span", "score-label", c.label || "Brak danych o obłożeniu"));
     var sourceText = SOURCE_LABELS[c.source] || "";
     head.appendChild(el("span", "score-value", score !== null ? score + "%" : sourceText));
-    card.appendChild(head);
+    var congestionBlock = el("div", "congestion-block");
+    congestionBlock.appendChild(head);
 
     var bar = el("div", "bar");
     var fill = el("div", "fill" + barClass(score));
     fill.style.width = (score !== null ? score : 0) + "%";
     bar.appendChild(fill);
-    card.appendChild(bar);
+    congestionBlock.appendChild(bar);
 
     if (c.detail) {
-      card.appendChild(el("p", "congestion-detail", c.detail + (sourceText ? " (" + sourceText + ")" : "")));
+      congestionBlock.appendChild(el("p", "congestion-detail", c.detail + (sourceText ? " (" + sourceText + ")" : "")));
     } else if (score !== null && sourceText) {
-      card.appendChild(el("p", "congestion-detail", sourceText));
+      congestionBlock.appendChild(el("p", "congestion-detail", sourceText));
     }
+    card.appendChild(congestionBlock);
 
     var ksosBlock = ksosSessionsBlock(venue, todayStr, nowTimeStr);
     if (ksosBlock) card.appendChild(ksosBlock);
